@@ -2,7 +2,7 @@
 
 A Home Assistant integration for the [Baby Tracker](https://github.com/hms-homelab/hms-baby-tracker), the self-hosted newborn care tracker. It brings the tracker's sensors, log buttons, events and actions into Home Assistant, set up from the UI, with or without an MQTT broker.
 
-Needs a Baby Tracker that serves the integration's push route (the release after 2026.5.4). Recommended:
+Needs Baby Tracker 2026.6.0 or later; from 2026.6.1 the add-on is found automatically. Recommended:
 
 - **The [Baby Tracker add-on](https://github.com/hms-homelab/hms-baby-tracker)**, on Home Assistant OS or Supervised. It is found automatically.
 
