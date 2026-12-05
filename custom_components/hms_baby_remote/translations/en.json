@@ -1,0 +1,114 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Connect to the Baby Tracker",
+        "description": "The address of the Baby Tracker, as typed in a browser.\n\nWhile this integration is installed, the Baby Tracker's entities come to Home Assistant through it instead of MQTT discovery, and keep their history. The Baby Remote and the baby/* MQTT topics keep working. To use MQTT discovery again, remove this integration.",
+        "data": {
+          "url": "Address"
+        },
+        "data_description": {
+          "url": "For example http://192.168.1.20:8099"
+        }
+      },
+      "discovery_confirm": {
+        "title": "Baby Tracker found",
+        "description": "Add {name} at {url}?\n\nWhile this integration is installed, the Baby Tracker's entities come to Home Assistant through it instead of MQTT discovery, and keep their history. The Baby Remote and the baby/* MQTT topics keep working. To use MQTT discovery again, remove this integration."
+      }
+    },
+    "error": {
+      "cannot_connect": "No Baby Tracker answered at this address.",
+      "unsupported": "This Baby Tracker is too old for the integration. Update it, then try again."
+    },
+    "abort": {
+      "already_configured": "This Baby Tracker is already set up.",
+      "cannot_connect": "The Baby Tracker that was found does not answer.",
+      "unsupported": "The Baby Tracker that was found is too old for the integration."
+    }
+  },
+  "exceptions": {
+    "no_tracker": {
+      "message": "No Baby Tracker is set up and running."
+    },
+    "which_tracker": {
+      "message": "More than one Baby Tracker is set up; choose one with config_entry_id."
+    },
+    "delta_or_set": {
+      "message": "Give either delta or set, not both."
+    }
+  },
+  "services": {
+    "log_event": {
+      "name": "Log an event",
+      "description": "Logs an event in the Baby Tracker, as a button press or the web page does.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Needed only when more than one is set up."},
+        "event_type": {"name": "Type", "description": "What happened: feed, pump, diaper, sleep, bath, medicine, tummy_time, contraction, temperature, weight, length or head_circumference."},
+        "event_subtype": {"name": "Subtype", "description": "For example breast, bottle, left, pee, start, end, mild."},
+        "note": {"name": "Note", "description": "Free text kept with the event."},
+        "logged_at": {"name": "Time", "description": "When it happened, to log a past event. Left out, now."},
+        "value": {"name": "Value", "description": "A reading, for a temperature, weight, length or head circumference."},
+        "value_unit": {"name": "Unit", "description": "The reading's unit, for example °C, °F, kg, lb, cm, in."}
+      }
+    },
+    "add_note": {
+      "name": "Add a note",
+      "description": "Adds a note to the journal.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Needed only when more than one is set up."},
+        "message": {"name": "Message", "description": "The note."}
+      }
+    },
+    "generate_summary": {
+      "name": "Write the daily summary",
+      "description": "Writes the AI daily summary now. Counts against the daily limit, as Summarize now does.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Needed only when more than one is set up."}
+      }
+    },
+    "reminder_log": {
+      "name": "Log a reminder",
+      "description": "Logs what a repeating reminder asks for, and restarts its countdown from now.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Needed only when more than one is set up."},
+        "reminder_id": {"name": "Reminder", "description": "The reminder's number, as carried by its alert."}
+      }
+    },
+    "reminder_snooze": {
+      "name": "Snooze a reminder",
+      "description": "Asks again after a few minutes.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Needed only when more than one is set up."},
+        "reminder_id": {"name": "Reminder", "description": "The reminder's number, as carried by its alert."},
+        "minutes": {"name": "Minutes", "description": "How long to wait."}
+      }
+    },
+    "supply_adjust": {
+      "name": "Adjust a supply",
+      "description": "Changes how much of a supply is left, by an amount or to a level.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Needed only when more than one is set up."},
+        "supply_id": {"name": "Supply", "description": "The supply's number."},
+        "delta": {"name": "Change by", "description": "Added to what is left; negative to take away."},
+        "set": {"name": "Set to", "description": "What is left now."}
+      }
+    },
+    "supply_refill": {
+      "name": "Refill a supply",
+      "description": "Records a refill.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Needed only when more than one is set up."},
+        "supply_id": {"name": "Supply", "description": "The supply's number."},
+        "quantity": {"name": "New level", "description": "What is there after the refill. Left out, unchanged."}
+      }
+    },
+    "checklist_reset": {
+      "name": "Reset the Get Ready checklist",
+      "description": "Unchecks every item on the Get Ready checklist.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Needed only when more than one is set up."}
+      }
+    }
+  }
+}

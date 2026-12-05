@@ -1,0 +1,114 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Verbinden met de Baby Tracker",
+        "description": "Het adres van de Baby Tracker, zoals in een browser getypt.\n\nZolang deze integratie is geïnstalleerd, komen de entiteiten van de Baby Tracker via deze integratie naar Home Assistant in plaats van via MQTT-discovery, en behouden ze hun geschiedenis. De Baby Remote en de baby/* MQTT-topics blijven werken. Verwijder deze integratie om MQTT-discovery weer te gebruiken.",
+        "data": {
+          "url": "Adres"
+        },
+        "data_description": {
+          "url": "Bijvoorbeeld http://192.168.1.20:8099"
+        }
+      },
+      "discovery_confirm": {
+        "title": "Baby Tracker gevonden",
+        "description": "{name} op {url} toevoegen?\n\nZolang deze integratie is geïnstalleerd, komen de entiteiten van de Baby Tracker via deze integratie naar Home Assistant in plaats van via MQTT-discovery, en behouden ze hun geschiedenis. De Baby Remote en de baby/* MQTT-topics blijven werken. Verwijder deze integratie om MQTT-discovery weer te gebruiken."
+      }
+    },
+    "error": {
+      "cannot_connect": "Op dit adres antwoordt geen Baby Tracker.",
+      "unsupported": "Deze Baby Tracker is te oud voor de integratie. Werk hem bij en probeer het opnieuw."
+    },
+    "abort": {
+      "already_configured": "Deze Baby Tracker is al ingesteld.",
+      "cannot_connect": "De gevonden Baby Tracker antwoordt niet.",
+      "unsupported": "De gevonden Baby Tracker is te oud voor de integratie."
+    }
+  },
+  "exceptions": {
+    "no_tracker": {
+      "message": "Er is geen Baby Tracker ingesteld en actief."
+    },
+    "which_tracker": {
+      "message": "Er is meer dan één Baby Tracker ingesteld; kies er een met config_entry_id."
+    },
+    "delta_or_set": {
+      "message": "Geef delta of set op, niet beide."
+    }
+  },
+  "services": {
+    "log_event": {
+      "name": "Gebeurtenis vastleggen",
+      "description": "Legt een gebeurtenis vast in de Baby Tracker, zoals een knop of de webpagina dat doet.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Alleen nodig als er meer dan één is ingesteld."},
+        "event_type": {"name": "Soort", "description": "Wat er gebeurde: feed, pump, diaper, sleep, bath, medicine, tummy_time, contraction, temperature, weight, length of head_circumference."},
+        "event_subtype": {"name": "Subsoort", "description": "Bijvoorbeeld breast, bottle, left, pee, start, end, mild."},
+        "note": {"name": "Notitie", "description": "Vrije tekst bij de gebeurtenis."},
+        "logged_at": {"name": "Tijd", "description": "Wanneer het gebeurde, om een eerdere gebeurtenis vast te leggen. Leeg: nu."},
+        "value": {"name": "Waarde", "description": "Een meting, voor temperatuur, gewicht, lengte of hoofdomtrek."},
+        "value_unit": {"name": "Eenheid", "description": "De eenheid van de meting, bijvoorbeeld °C, °F, kg, lb, cm, in."}
+      }
+    },
+    "add_note": {
+      "name": "Notitie toevoegen",
+      "description": "Voegt een notitie toe aan het dagboek.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Alleen nodig als er meer dan één is ingesteld."},
+        "message": {"name": "Bericht", "description": "De notitie."}
+      }
+    },
+    "generate_summary": {
+      "name": "Dagsamenvatting schrijven",
+      "description": "Schrijft nu de AI-dagsamenvatting. Telt mee voor de daglimiet, net als Nu samenvatten.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Alleen nodig als er meer dan één is ingesteld."}
+      }
+    },
+    "reminder_log": {
+      "name": "Herinnering vastleggen",
+      "description": "Legt vast waar een herhalende herinnering om vraagt, en start de aftelling opnieuw vanaf nu.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Alleen nodig als er meer dan één is ingesteld."},
+        "reminder_id": {"name": "Herinnering", "description": "Het nummer van de herinnering, zoals in de melding."}
+      }
+    },
+    "reminder_snooze": {
+      "name": "Herinnering uitstellen",
+      "description": "Vraagt het na een paar minuten opnieuw.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Alleen nodig als er meer dan één is ingesteld."},
+        "reminder_id": {"name": "Herinnering", "description": "Het nummer van de herinnering, zoals in de melding."},
+        "minutes": {"name": "Minuten", "description": "Hoe lang te wachten."}
+      }
+    },
+    "supply_adjust": {
+      "name": "Voorraad aanpassen",
+      "description": "Wijzigt hoeveel er van een voorraad over is, met een hoeveelheid of naar een niveau.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Alleen nodig als er meer dan één is ingesteld."},
+        "supply_id": {"name": "Voorraad", "description": "Het nummer van de voorraad."},
+        "delta": {"name": "Wijzigen met", "description": "Opgeteld bij wat er over is; negatief om af te halen."},
+        "set": {"name": "Instellen op", "description": "Wat er nu over is."}
+      }
+    },
+    "supply_refill": {
+      "name": "Voorraad aanvullen",
+      "description": "Legt een aanvulling vast.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Alleen nodig als er meer dan één is ingesteld."},
+        "supply_id": {"name": "Voorraad", "description": "Het nummer van de voorraad."},
+        "quantity": {"name": "Nieuw niveau", "description": "Wat er na het aanvullen is. Leeg: ongewijzigd."}
+      }
+    },
+    "checklist_reset": {
+      "name": "Klaarmaken-lijst resetten",
+      "description": "Vinkt elk item op de Klaarmaken-lijst uit.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Alleen nodig als er meer dan één is ingesteld."}
+      }
+    }
+  }
+}

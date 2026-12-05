@@ -1,0 +1,114 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Se connecter au Baby Tracker",
+        "description": "L'adresse du Baby Tracker, telle qu'elle se tape dans un navigateur.\n\nTant que cette intégration est installée, les entités du Baby Tracker arrivent dans Home Assistant par elle au lieu de la découverte MQTT, et gardent leur historique. La Baby Remote et les sujets MQTT baby/* continuent de fonctionner. Pour revenir à la découverte MQTT, supprimez cette intégration.",
+        "data": {
+          "url": "Adresse"
+        },
+        "data_description": {
+          "url": "Par exemple http://192.168.1.20:8099"
+        }
+      },
+      "discovery_confirm": {
+        "title": "Baby Tracker trouvé",
+        "description": "Ajouter {name} à {url} ?\n\nTant que cette intégration est installée, les entités du Baby Tracker arrivent dans Home Assistant par elle au lieu de la découverte MQTT, et gardent leur historique. La Baby Remote et les sujets MQTT baby/* continuent de fonctionner. Pour revenir à la découverte MQTT, supprimez cette intégration."
+      }
+    },
+    "error": {
+      "cannot_connect": "Aucun Baby Tracker n'a répondu à cette adresse.",
+      "unsupported": "Ce Baby Tracker est trop ancien pour l'intégration. Mettez-le à jour, puis réessayez."
+    },
+    "abort": {
+      "already_configured": "Ce Baby Tracker est déjà configuré.",
+      "cannot_connect": "Le Baby Tracker trouvé ne répond pas.",
+      "unsupported": "Le Baby Tracker trouvé est trop ancien pour l'intégration."
+    }
+  },
+  "exceptions": {
+    "no_tracker": {
+      "message": "Aucun Baby Tracker n'est configuré et en marche."
+    },
+    "which_tracker": {
+      "message": "Plus d'un Baby Tracker est configuré ; choisissez-en un avec config_entry_id."
+    },
+    "delta_or_set": {
+      "message": "Indiquez delta ou set, pas les deux."
+    }
+  },
+  "services": {
+    "log_event": {
+      "name": "Enregistrer un événement",
+      "description": "Enregistre un événement dans le Baby Tracker, comme le fait un bouton ou la page web.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Nécessaire seulement si plusieurs sont configurés."},
+        "event_type": {"name": "Type", "description": "Ce qui s'est passé : feed, pump, diaper, sleep, bath, medicine, tummy_time, contraction, temperature, weight, length ou head_circumference."},
+        "event_subtype": {"name": "Sous-type", "description": "Par exemple breast, bottle, left, pee, start, end, mild."},
+        "note": {"name": "Note", "description": "Texte libre gardé avec l'événement."},
+        "logged_at": {"name": "Heure", "description": "Quand c'est arrivé, pour enregistrer un événement passé. Sinon, maintenant."},
+        "value": {"name": "Valeur", "description": "Une mesure, pour une température, un poids, une taille ou un périmètre crânien."},
+        "value_unit": {"name": "Unité", "description": "L'unité de la mesure, par exemple °C, °F, kg, lb, cm, in."}
+      }
+    },
+    "add_note": {
+      "name": "Ajouter une note",
+      "description": "Ajoute une note au journal.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Nécessaire seulement si plusieurs sont configurés."},
+        "message": {"name": "Message", "description": "La note."}
+      }
+    },
+    "generate_summary": {
+      "name": "Écrire le résumé du jour",
+      "description": "Écrit maintenant le résumé du jour par IA. Compte dans la limite quotidienne, comme Résumer maintenant.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Nécessaire seulement si plusieurs sont configurés."}
+      }
+    },
+    "reminder_log": {
+      "name": "Enregistrer un rappel",
+      "description": "Enregistre ce que demande un rappel répété, et relance son compte à rebours à partir de maintenant.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Nécessaire seulement si plusieurs sont configurés."},
+        "reminder_id": {"name": "Rappel", "description": "Le numéro du rappel, tel que porté par son alerte."}
+      }
+    },
+    "reminder_snooze": {
+      "name": "Repousser un rappel",
+      "description": "Redemande dans quelques minutes.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Nécessaire seulement si plusieurs sont configurés."},
+        "reminder_id": {"name": "Rappel", "description": "Le numéro du rappel, tel que porté par son alerte."},
+        "minutes": {"name": "Minutes", "description": "Combien de temps attendre."}
+      }
+    },
+    "supply_adjust": {
+      "name": "Ajuster une fourniture",
+      "description": "Change ce qu'il reste d'une fourniture, d'une quantité ou à un niveau.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Nécessaire seulement si plusieurs sont configurés."},
+        "supply_id": {"name": "Fourniture", "description": "Le numéro de la fourniture."},
+        "delta": {"name": "Changer de", "description": "Ajouté à ce qu'il reste ; négatif pour retirer."},
+        "set": {"name": "Fixer à", "description": "Ce qu'il reste maintenant."}
+      }
+    },
+    "supply_refill": {
+      "name": "Réapprovisionner une fourniture",
+      "description": "Enregistre un réapprovisionnement.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Nécessaire seulement si plusieurs sont configurés."},
+        "supply_id": {"name": "Fourniture", "description": "Le numéro de la fourniture."},
+        "quantity": {"name": "Nouveau niveau", "description": "Ce qu'il y a après le réapprovisionnement. Sinon, inchangé."}
+      }
+    },
+    "checklist_reset": {
+      "name": "Réinitialiser la liste Préparatifs",
+      "description": "Décoche chaque élément de la liste Préparatifs.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Nécessaire seulement si plusieurs sont configurés."}
+      }
+    }
+  }
+}

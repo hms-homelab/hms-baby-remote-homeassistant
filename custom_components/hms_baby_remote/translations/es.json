@@ -1,0 +1,114 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Conectar con Baby Tracker",
+        "description": "La dirección de Baby Tracker, tal como se escribe en un navegador.\n\nMientras esta integración esté instalada, las entidades de Baby Tracker llegan a Home Assistant a través de ella en lugar del descubrimiento MQTT, y conservan su historial. Baby Remote y los temas MQTT baby/* siguen funcionando. Para volver al descubrimiento MQTT, elimina esta integración.",
+        "data": {
+          "url": "Dirección"
+        },
+        "data_description": {
+          "url": "Por ejemplo http://192.168.1.20:8099"
+        }
+      },
+      "discovery_confirm": {
+        "title": "Baby Tracker encontrado",
+        "description": "¿Añadir {name} en {url}?\n\nMientras esta integración esté instalada, las entidades de Baby Tracker llegan a Home Assistant a través de ella en lugar del descubrimiento MQTT, y conservan su historial. Baby Remote y los temas MQTT baby/* siguen funcionando. Para volver al descubrimiento MQTT, elimina esta integración."
+      }
+    },
+    "error": {
+      "cannot_connect": "Ningún Baby Tracker respondió en esta dirección.",
+      "unsupported": "Este Baby Tracker es demasiado antiguo para la integración. Actualízalo e inténtalo de nuevo."
+    },
+    "abort": {
+      "already_configured": "Este Baby Tracker ya está configurado.",
+      "cannot_connect": "El Baby Tracker encontrado no responde.",
+      "unsupported": "El Baby Tracker encontrado es demasiado antiguo para la integración."
+    }
+  },
+  "exceptions": {
+    "no_tracker": {
+      "message": "No hay ningún Baby Tracker configurado y en marcha."
+    },
+    "which_tracker": {
+      "message": "Hay más de un Baby Tracker configurado; elige uno con config_entry_id."
+    },
+    "delta_or_set": {
+      "message": "Indica delta o set, no ambos."
+    }
+  },
+  "services": {
+    "log_event": {
+      "name": "Registrar un evento",
+      "description": "Registra un evento en Baby Tracker, como lo hace un botón o la página web.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Solo hace falta si hay más de uno configurado."},
+        "event_type": {"name": "Tipo", "description": "Qué pasó: feed, pump, diaper, sleep, bath, medicine, tummy_time, contraction, temperature, weight, length o head_circumference."},
+        "event_subtype": {"name": "Subtipo", "description": "Por ejemplo breast, bottle, left, pee, start, end, mild."},
+        "note": {"name": "Nota", "description": "Texto libre que se guarda con el evento."},
+        "logged_at": {"name": "Hora", "description": "Cuándo pasó, para registrar un evento pasado. Si se omite, ahora."},
+        "value": {"name": "Valor", "description": "Una medición, de temperatura, peso, longitud o perímetro cefálico."},
+        "value_unit": {"name": "Unidad", "description": "La unidad de la medición, por ejemplo °C, °F, kg, lb, cm, in."}
+      }
+    },
+    "add_note": {
+      "name": "Añadir una nota",
+      "description": "Añade una nota al diario.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Solo hace falta si hay más de uno configurado."},
+        "message": {"name": "Mensaje", "description": "La nota."}
+      }
+    },
+    "generate_summary": {
+      "name": "Escribir el resumen diario",
+      "description": "Escribe ahora el resumen diario con IA. Cuenta para el límite diario, como Resumir ahora.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Solo hace falta si hay más de uno configurado."}
+      }
+    },
+    "reminder_log": {
+      "name": "Registrar un recordatorio",
+      "description": "Registra lo que pide un recordatorio repetido y reinicia su cuenta atrás desde ahora.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Solo hace falta si hay más de uno configurado."},
+        "reminder_id": {"name": "Recordatorio", "description": "El número del recordatorio, tal como viene en su aviso."}
+      }
+    },
+    "reminder_snooze": {
+      "name": "Posponer un recordatorio",
+      "description": "Vuelve a avisar pasados unos minutos.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Solo hace falta si hay más de uno configurado."},
+        "reminder_id": {"name": "Recordatorio", "description": "El número del recordatorio, tal como viene en su aviso."},
+        "minutes": {"name": "Minutos", "description": "Cuánto esperar."}
+      }
+    },
+    "supply_adjust": {
+      "name": "Ajustar un suministro",
+      "description": "Cambia cuánto queda de un suministro, en una cantidad o a un nivel.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Solo hace falta si hay más de uno configurado."},
+        "supply_id": {"name": "Suministro", "description": "El número del suministro."},
+        "delta": {"name": "Cambiar en", "description": "Se suma a lo que queda; negativo para restar."},
+        "set": {"name": "Fijar en", "description": "Lo que queda ahora."}
+      }
+    },
+    "supply_refill": {
+      "name": "Reponer un suministro",
+      "description": "Registra una reposición.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Solo hace falta si hay más de uno configurado."},
+        "supply_id": {"name": "Suministro", "description": "El número del suministro."},
+        "quantity": {"name": "Nuevo nivel", "description": "Lo que hay tras reponer. Si se omite, sin cambios."}
+      }
+    },
+    "checklist_reset": {
+      "name": "Reiniciar la lista Preparar",
+      "description": "Desmarca cada elemento de la lista Preparar.",
+      "fields": {
+        "config_entry_id": {"name": "Baby Tracker", "description": "Solo hace falta si hay más de uno configurado."}
+      }
+    }
+  }
+}

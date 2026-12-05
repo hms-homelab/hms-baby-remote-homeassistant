@@ -1,0 +1,147 @@
+log_event:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: hms_baby_remote
+    event_type:
+      required: true
+      example: feed
+      selector:
+        select:
+          custom_value: true
+          options:
+            - feed
+            - pump
+            - diaper
+            - sleep
+            - bath
+            - medicine
+            - tummy_time
+            - contraction
+            - temperature
+            - weight
+            - length
+            - head_circumference
+    event_subtype:
+      example: breast
+      selector:
+        text:
+    note:
+      selector:
+        text:
+    logged_at:
+      selector:
+        datetime:
+    value:
+      selector:
+        number:
+          mode: box
+          step: any
+    value_unit:
+      example: "°C"
+      selector:
+        text:
+
+add_note:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: hms_baby_remote
+    message:
+      required: true
+      selector:
+        text:
+          multiline: true
+
+generate_summary:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: hms_baby_remote
+
+reminder_log:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: hms_baby_remote
+    reminder_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+
+reminder_snooze:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: hms_baby_remote
+    reminder_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    minutes:
+      default: 15
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: min
+          mode: box
+
+supply_adjust:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: hms_baby_remote
+    supply_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    delta:
+      selector:
+        number:
+          mode: box
+          step: any
+    set:
+      selector:
+        number:
+          min: 0
+          mode: box
+          step: any
+
+supply_refill:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: hms_baby_remote
+    supply_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    quantity:
+      selector:
+        number:
+          min: 0
+          mode: box
+          step: any
+
+checklist_reset:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: hms_baby_remote
