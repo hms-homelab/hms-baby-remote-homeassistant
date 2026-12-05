@@ -82,7 +82,16 @@ async def async_unload_entry(hass: HomeAssistant, entry: BabyRemoteConfigEntry) 
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Removing the integration gives the tracker back to MQTT discovery."""
+    """Removing the integration gives the tracker back to MQTT discovery.
+
+    The entity ids are freed first. Home Assistant drops this entry's registry
+    entries only after this hook returns, while the tracker republishes MQTT
+    discovery the moment it is released, so MQTT would otherwise find every id
+    still taken and register `_2` entities with no history.
+    """
+    registry = er.async_get(hass)
+    for ent in er.async_entries_for_config_entry(registry, entry.entry_id):
+        registry.async_remove(ent.entity_id)
     client = BabyRemoteClient(async_get_clientsession(hass), entry.data[CONF_URL])
     try:
         await client.release(await async_get_instance_id(hass))
