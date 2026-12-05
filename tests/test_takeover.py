@@ -147,6 +147,28 @@ async def test_removing_the_integration_gives_the_tracker_back(hass: HomeAssista
     assert fake_tracker.releases == [await async_get_instance_id(hass)]
 
 
+async def test_mqtt_gets_the_entity_ids_back_on_removal(hass: HomeAssistant, fake_tracker) -> None:
+    """Found on a real Home Assistant (2026-12-05): the tracker republishes MQTT
+    discovery the moment it is released, while Home Assistant still holds this
+    integration's registry entries, so the first MQTT entities came back as
+    sensor.baby_tracker_feeds_today_2 and lost their history."""
+    registry = er.async_get(hass)
+    registry.async_get_or_create("sensor", "mqtt", FEEDS, suggested_object_id="baby_tracker_feeds_today")
+    entry = _entry(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get_entity_id("sensor", DOMAIN, FEEDS) == "sensor.baby_tracker_feeds_today"
+
+    async def release_and_rediscover(ha_id):
+        # what MQTT discovery does when the tracker republishes its configs
+        registry.async_get_or_create("sensor", "mqtt", FEEDS, suggested_object_id="baby_tracker_feeds_today")
+
+    fake_tracker.release = release_and_rediscover
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get_entity_id("sensor", "mqtt", FEEDS) == "sensor.baby_tracker_feeds_today"
+
+
 async def test_a_failed_release_is_logged(hass: HomeAssistant, fake_tracker, caplog) -> None:
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
