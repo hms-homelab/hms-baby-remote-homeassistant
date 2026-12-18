@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 import copy
 from typing import Any
 from unittest.mock import patch
@@ -65,11 +65,16 @@ class FakeTracker:
         self.claim_error: Exception | None = None
         self.post_error: Exception | None = None
         self.answer: Any = {"ok": True}
+        # What the claim sets off elsewhere: a real tracker clears its MQTT
+        # discovery, and the MQTT integration then removes its own entities.
+        self.on_claim: Callable[[], None] | None = None
 
     async def claim(self, ha_id: str, name: str) -> None:
         if self.claim_error:
             raise self.claim_error
         self.claims.append((ha_id, name))
+        if self.on_claim:
+            self.on_claim()
 
     async def release(self, ha_id: str) -> None:
         self.releases.append(ha_id)

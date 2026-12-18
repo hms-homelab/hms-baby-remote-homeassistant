@@ -50,15 +50,41 @@ async def test_mqtt_entities_are_taken_over_with_their_entity_ids(hass: HomeAssi
     registry.async_get_or_create("button", "mqtt", "baby_btn_breast",
                                  suggested_object_id="baby_tracker_breast",
                                  device_id=device.id, config_entry=mqtt_entry)
+    removed_by_us: list[str] = []
+    real_remove = registry.async_remove
+
+    def mqtt_lets_go() -> None:
+        # The MQTT integration removing its own entities once discovery is cleared.
+        for ent in er.async_entries_for_config_entry(registry, mqtt_entry.entry_id):
+            real_remove(ent.entity_id)
+
+    fake_tracker.on_claim = mqtt_lets_go
     entry = _entry(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    with patch.object(registry, "async_remove", side_effect=lambda e: removed_by_us.append(e)):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert removed_by_us == [], "only the MQTT integration removes MQTT's entries"
     assert registry.async_get_entity_id("sensor", "mqtt", FEEDS) is None
     assert registry.async_get_entity_id("sensor", DOMAIN, FEEDS) == "sensor.baby_tracker_feeds_today"
     assert registry.async_get_entity_id("button", DOMAIN, "baby_btn_breast") == "button.baby_tracker_breast"
     assert hass.states.get("sensor.baby_tracker_feeds_today").state == "7"
-    # the emptied MQTT device is gone
-    assert dr.async_get(hass).async_get(device.id) is None
+    # the MQTT device is the MQTT integration's to remove, not ours
+    assert dr.async_get(hass).async_get(device.id) is not None
+
+
+async def test_mqtt_letting_go_late_is_waited_for(hass: HomeAssistant, fake_tracker) -> None:
+    registry = er.async_get(hass)
+    registry.async_get_or_create("sensor", "mqtt", FEEDS, suggested_object_id="baby_tracker_feeds_today")
+
+    async def later() -> None:
+        await asyncio.sleep(0.05)
+        registry.async_remove("sensor.baby_tracker_feeds_today")
+
+    fake_tracker.on_claim = lambda: hass.async_create_task(later())
+    entry = _entry(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get_entity_id("sensor", DOMAIN, FEEDS) == "sensor.baby_tracker_feeds_today"
 
 
 def _live_mqtt_entity(hass: HomeAssistant, object_id: str) -> str:
@@ -84,6 +110,7 @@ def _live_mqtt_entity(hass: HomeAssistant, object_id: str) -> str:
 
 async def test_a_live_mqtt_entity_keeps_its_entity_id(hass: HomeAssistant, fake_tracker) -> None:
     entity_id = _live_mqtt_entity(hass, "baby_tracker_feeds_today")
+    fake_tracker.on_claim = lambda: er.async_get(hass).async_remove(entity_id)
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -104,6 +131,8 @@ async def test_an_mqtt_state_that_never_goes_leaves_ours_its_own_id(
         await hass.async_block_till_done()
     assert registry.async_get_entity_id("sensor", DOMAIN, FEEDS) == "sensor.baby_tracker_feeds_today_2"
     assert "sensor.baby_tracker_feeds_today" in caplog.text
+    # left as MQTT has it
+    assert registry.async_get_entity_id("sensor", "mqtt", FEEDS) == "sensor.baby_tracker_feeds_today"
 
 
 async def test_another_home_assistant_owns_it(hass: HomeAssistant, fake_tracker) -> None:
@@ -154,6 +183,7 @@ async def test_mqtt_gets_the_entity_ids_back_on_removal(hass: HomeAssistant, fak
     sensor.baby_tracker_feeds_today_2 and lost their history."""
     registry = er.async_get(hass)
     registry.async_get_or_create("sensor", "mqtt", FEEDS, suggested_object_id="baby_tracker_feeds_today")
+    fake_tracker.on_claim = lambda: registry.async_remove("sensor.baby_tracker_feeds_today")
     entry = _entry(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
